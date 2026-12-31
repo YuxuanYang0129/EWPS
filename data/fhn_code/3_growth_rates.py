@@ -1,3 +1,4 @@
+#!/usr/bin/env python
 """Lyapunov time of the FHN network and growth of infinitesimal perturbations before events (SI Section S3).
 
     python 3_growth_rates.py --kind event --workers 32          # kind: lyapunov, event or random
@@ -64,22 +65,23 @@ def growth_rate(job):
 
 def main():
     p = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-    p.add_argument("--kind", required=True, choices=["lyapunov", "event", "random"])
-    p.add_argument("--runs", type=int, help="only the first runs of this kind")
-    p.add_argument("--window", type=float, help="shorter averaging time (t.u.) for a quick check")
-    p.add_argument("--workers", type=int, default=1)
+    p.add_argument('--kind', required=True, choices=['lyapunov', 'event', 'random'])
+    p.add_argument('--runs', type=int, help='only the first runs of this kind')
+    p.add_argument('--window', type=float, help='shorter averaging time (t.u.) for a quick check')
+    p.add_argument('--workers', type=int, default=1)
     args = p.parse_args()
     F = fhn.Events(DATASETS)
     table = F.growth_rates()
-    states = np.load(os.path.join(F.folder, "growth_start_states.npy"))
+    states = np.load(os.path.join(F.folder, 'growth_start_states.npy'))
     table = table[table.kind.eq(args.kind)][:args.runs]
-    vectors, alignment = (6, 5000) if args.kind == "lyapunov" else (1, 1000)
-    jobs = [(states[i], args.window or r.window, r.seed, vectors, alignment) for i, r in zip(table.index, table.itertuples())]
+    vectors, alignment = (6, 5000) if args.kind == 'lyapunov' else (1, 1000)
+    jobs = [(states[i], args.window or r.window, r.seed, vectors, alignment)
+            for i, r in zip(table.index, table.itertuples())]
     with ProcessPoolExecutor(args.workers) as pool:
         rates = np.array(list(pool.map(growth_rate, jobs)))
-    print(f"{args.kind}: mean rate {rates.mean():.6f}, median {np.median(rates):.6f} per t.u. ({len(rates)} runs); "
-          f"stored values for the same runs: {table.rate.mean():.6f}, {table.rate.median():.6f}")
+    print(f'{args.kind}: mean rate {rates.mean():.6f}, median {np.median(rates):.6f} per t.u. ({len(rates)} runs); '
+          f'stored values for the same runs: {table.rate.mean():.6f}, {table.rate.median():.6f}')
 
 
-if __name__ == "__main__":
+if __name__ == '__main__':
     main()

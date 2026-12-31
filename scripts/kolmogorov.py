@@ -9,7 +9,7 @@ import numpy as np
 import pandas as pd
 
 import event_score as es
-from heatwave import results_folder
+from event_data import EventData
 
 DT = 0.1                         # t.u. between the stored values of q
 GRID, K_MAX = 128, 32            # output grid and largest resolved wavenumber of the simulation
@@ -18,53 +18,38 @@ MODELS = ('Conv', 'ConvAtt', 'ResAtt')                           # diffusion mod
 CUTOFFS = ('0.15', '0.20', '0.25', '0.30', '0.35', '0.40', '0.45')     # cutoff wavelength / domain size
 EXAMPLE_EVENT = 30               # event of Fig. 1C, Fig. 4B and Fig. S5
 SPINUP = 2                       # leads that cannot end the search after filtering of the initial state
-REFILL_SEED = 20260924
+REFILL_SEED = 20260924           # random phases of the refilled scales
+SEED_CUTOFF = 20261020           # bootstrap resamples of Fig. 4B and Table S5
+SEED_GROUPS = 20261112           # resamples and permutations of Fig. S3
 
 
-class Events:
+class Events(EventData):
     """
     The 134 events and their ensemble forecasts (files in filepath/filename).
+
+    A run is named by the diffusion model, the smallest scale kept in the initial state ('full' or a label of
+    CUTOFFS), and the band below it, which is removed ('none') or replaced by climatological scales ('refilled').
     """
+    RUN = ('model', 'cutoff', 'band')
+    MAIN = ('Conv', 'full', 'none')
 
     def __init__(self, filepath, filename='kolmogorov'):
-        self.folder = os.path.join(filepath, filename)
+        super().__init__(filepath, filename)
         self.catalog = pd.read_csv(os.path.join(self.folder, 'events.csv'), index_col='event')
         self.q = np.load(os.path.join(self.folder, 'enstrophy.npy'), mmap_mode='r')      # one value per DT
         self.threshold = float(np.quantile(self.q, 0.99))
-        self.R = float(es.crps_fair(np.asarray(self.q, float), self.threshold))          # reference score
+        self.R = float(es.crps_fair(np.asarray(self.q, float), self.threshold))
         with np.load(os.path.join(self.folder, 'forecast_members.npz')) as z:
-            self.table = pd.DataFrame({c: z[c] for c in ('model', 'cutoff', 'band', 'event', 'lead')})
-            self.members = z['enstrophy'].astype(float)                                  # (forecast, member)
-        obs = self.catalog.q_peak.values[self.table.event]
-        self.table['score'] = 1 - es.crps_fair(self.members.T, obs) / self.R
+            self.table = pd.DataFrame({c: z[c] for c in (*self.RUN, 'event', 'lead')})
+            self.members = z['enstrophy'].astype(float)                                  # (row of table, member)
+        self.table['crps'] = es.crps_fair(self.members.T, self.catalog.q_peak.values[self.table.event])
+        self.table['score'] = 1 - self.table.crps / self.R
 
-    def __len__(self):
-        return len(self.catalog)
-
-    def runs(self):
-        """Model, cutoff and treatment of the removed scales of every run."""
-        return list(self.table[['model', 'cutoff', 'band']].drop_duplicates().itertuples(index=False, name=None))
-
-    def score(self, model='Conv', cutoff='full', band='none'):
-        """
-        Scores of one run, (event, lead) for the leads 1, 2, ...; NaN where a lead was not computed.
-        'cutoff' is the smallest scale kept in the initial state; 'band' tells whether the scales below it are
-        removed ('none') or replaced by climatological ones ('refilled').
-        """
-        t = self.table
-        t = t[(t.model == model) & (t.cutoff == cutoff) & (t.band == band)]
-        S = np.full((len(self), t.lead.max()), np.nan)
-        S[t.event, t.lead - 1] = t.score
-        return S
-
-    def limit(self, model='Conv', cutoff='full', band='none'):
-        """Limits of one run and a flag for limits beyond the last lead."""
-        S = self.score(model, cutoff, band)
-        return es.compute_limit(S) if cutoff == 'full' else limit_after_spinup(S)
-
-    def limits(self, model='Conv', cutoff='full', band='none'):
-        """Limits of one run."""
-        return self.limit(model, cutoff, band)[0]
+    def limit(self, *run, max_lead=None, **named):
+        """As in event_data.py; if small scales were filtered out, failures at the first leads do not end the search."""
+        if self.run(*run, **named)[1] == 'full':
+            return super().limit(*run, max_lead=max_lead, **named)
+        return limit_after_spinup(self.score(*run, **named)[:, :max_lead])
 
     def dns_error(self):
         """Error of q(t_e) over the 100 perturbed simulations started 6.5 t.u. before each event."""
@@ -76,6 +61,7 @@ class Events:
         return pd.read_csv(os.path.join(self.folder, 'dns_runs.csv'))
 
     def lyapunov_time(self):
+        """Inverse of the largest Lyapunov exponent."""
         r = self.dns_runs()
         return 1 / r[r.kind == 'lyapunov'].rate.mean()
 
@@ -100,13 +86,6 @@ def limit_after_spinup(score, spinup=SPINUP):
     T, censored = es.compute_limit(S)
     last_early = np.where(early.any(1), spinup - early[:, ::-1].argmax(1), 0)
     return np.where(T > spinup, T, last_early).astype(float), censored
-
-
-def load_limits(filepath, filename='kolmogorov'):
-    """
-    Limits of every event in every run (limits.csv of driver_kolmogorov.py).
-    """
-    return pd.read_csv(os.path.join(results_folder(filepath, filename), 'limits.csv'), dtype={'cutoff': str})
 
 
 ## ------------------------

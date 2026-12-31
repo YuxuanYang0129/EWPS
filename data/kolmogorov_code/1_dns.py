@@ -1,3 +1,4 @@
+#!/usr/bin/env python
 """Direct numerical simulation of the Kolmogorov flow with KolSol: records, perturbed ensembles and Lyapunov time.
 
     python 1_dns.py simulate --output DIR --duration 20000    # new velocity record (random initial field)
@@ -25,7 +26,7 @@ DATASETS = os.path.join(HERE, '..', 'datasets')
 STEP = 0.01
 MEMBERS, NOISE_VARIANCE, ENSEMBLE_LEAD, ENSEMBLE_SEED = 100, 0.5, 6.5, 20260921
 RENORMALIZE, RELATIVE_SIZE = 0.5, 1e-7
-ALIGNMENT = {"lyapunov": 60.0, "event": 20.0, "random": 20.0}
+ALIGNMENT = {'lyapunov': 60.0, 'event': 20.0, 'random': 20.0}
 
 
 def solver():
@@ -55,13 +56,14 @@ def simulate(args):
     np.random.seed(args.seed)
     state = advance(ks, ks.random_field(magnitude=10.0, sigma=2.0, k_offset=[0, 3]), args.spinup)
     frames = int(round(args.duration / kol.DT))
-    out = np.lib.format.open_memmap(os.path.join(args.output, "velocity.npy"), "w+", np.float64, (frames, 2, kol.GRID, kol.GRID))
+    out = np.lib.format.open_memmap(os.path.join(args.output, 'velocity.npy'), 'w+', np.float64,
+                                    (frames, 2, kol.GRID, kol.GRID))
     q = np.empty(frames)
     for i in range(frames):
         out[i], q[i] = np.moveaxis(ks.fourier_to_phys(state, nref=kol.GRID), -1, 0), enstrophy(ks, state)
         state = advance(ks, state, kol.DT)
-    np.save(os.path.join(args.output, "enstrophy.npy"), q)
-    print(f"{frames} frames written to {args.output}")
+    np.save(os.path.join(args.output, 'enstrophy.npy'), q)
+    print(f'{frames} frames written to {args.output}')
 
 
 def detect_events(q):
@@ -74,11 +76,11 @@ def detect_events(q):
 
 
 def list_events(args):
-    q = np.load(os.path.join(args.record, "enstrophy.npy"))
+    q = np.load(os.path.join(args.record, 'enstrophy.npy'))
     peaks, duration = detect_events(q)
-    print(f"threshold {np.quantile(q, 0.99):.4f}, {len(peaks)} events; peak index, q(t_e), duration (t.u.):")
+    print(f'threshold {np.quantile(q, 0.99):.4f}, {len(peaks)} events; peak index, q(t_e), duration (t.u.):')
     for p, d in zip(peaks, duration):
-        print(f"{p:8d} {q[p]:8.3f} {d:5.1f}")
+        print(f'{p:8d} {q[p]:8.3f} {d:5.1f}')
 
 
 def ensemble_event(event):
@@ -101,7 +103,8 @@ def ensemble(args):
     stored = K.dns_error()
     with ProcessPoolExecutor(args.workers) as pool:
         for e, (truth, members) in zip(events, pool.map(ensemble_event, events)):
-            print(f"event {e}: DNS error {np.sqrt(np.mean((members - truth) ** 2)):.5f} (stored {stored[e]:.5f})", flush=True)
+            error = np.sqrt(np.mean((members - truth) ** 2))
+            print(f'event {e}: DNS error {error:.5f} (stored {stored[e]:.5f})', flush=True)
 
 
 def growth_rate(job):
@@ -124,35 +127,39 @@ def growth_rate(job):
 def growth(args):
     runs = kol.Events(DATASETS).dns_runs()
     runs = runs[runs.kind.eq(args.kind)][:args.runs]
-    offset = 0 if args.kind == "lyapunov" else round(ALIGNMENT[args.kind] / kol.DT)       # seed = window start frame
+    offset = 0 if args.kind == 'lyapunov' else round(ALIGNMENT[args.kind] / kol.DT)       # seed = window start frame
     jobs = [(i, int(r.start_index) + offset, ALIGNMENT[args.kind], args.window or r.window)
             for i, r in zip(runs.index, runs.itertuples())]
     with ProcessPoolExecutor(args.workers) as pool:
         for r, rate in zip(runs.itertuples(), pool.map(growth_rate, jobs)):
-            print(f"start {r.start_index}: rate {rate:.5f} per t.u. (stored {r.rate:.5f})", flush=True)
+            print(f'start {r.start_index}: rate {rate:.5f} per t.u. (stored {r.rate:.5f})', flush=True)
 
 
 def main():
     p = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     sub = p.add_subparsers(required=True)
-    s = sub.add_parser("simulate"); s.set_defaults(run=simulate)
-    s.add_argument("--output", required=True)
-    s.add_argument("--duration", type=float, default=20_000.0)
-    s.add_argument("--spinup", type=float, default=50.0, help="50 for the test record, 100 for the training record")
-    s.add_argument("--seed", type=int, default=0)
-    s = sub.add_parser("events"); s.set_defaults(run=list_events)
-    s.add_argument("--record", default=os.path.join(DATASETS, "kolmogorov"))
-    s = sub.add_parser("ensemble"); s.set_defaults(run=ensemble)
-    s.add_argument("--events", type=int, nargs="*", help="default: all 134 events")
-    s.add_argument("--workers", type=int, default=1)
-    s = sub.add_parser("growth"); s.set_defaults(run=growth)
-    s.add_argument("--kind", required=True, choices=list(ALIGNMENT))
-    s.add_argument("--runs", type=int, help="only the first runs of this kind")
-    s.add_argument("--window", type=float, help="shorter averaging time (t.u.) for a quick check")
-    s.add_argument("--workers", type=int, default=1)
+    s = sub.add_parser('simulate')
+    s.set_defaults(run=simulate)
+    s.add_argument('--output', required=True)
+    s.add_argument('--duration', type=float, default=20_000.0)
+    s.add_argument('--spinup', type=float, default=50.0, help='50 for the test record, 100 for the training record')
+    s.add_argument('--seed', type=int, default=0)
+    s = sub.add_parser('events')
+    s.set_defaults(run=list_events)
+    s.add_argument('--record', default=os.path.join(DATASETS, 'kolmogorov'))
+    s = sub.add_parser('ensemble')
+    s.set_defaults(run=ensemble)
+    s.add_argument('--events', type=int, nargs='*', help='default: all 134 events')
+    s.add_argument('--workers', type=int, default=1)
+    s = sub.add_parser('growth')
+    s.set_defaults(run=growth)
+    s.add_argument('--kind', required=True, choices=list(ALIGNMENT))
+    s.add_argument('--runs', type=int, help='only the first runs of this kind')
+    s.add_argument('--window', type=float, help='shorter averaging time (t.u.) for a quick check')
+    s.add_argument('--workers', type=int, default=1)
     args = p.parse_args()
     args.run(args)
 
 
-if __name__ == "__main__":
+if __name__ == '__main__':
     main()

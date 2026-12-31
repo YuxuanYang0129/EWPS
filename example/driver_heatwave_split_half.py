@@ -17,14 +17,9 @@ CFD = os.path.dirname(CF)
 sys.path.append(os.path.join(CFD, "../scripts"))
 import event_statistics as st
 import heatwave as hw
+from event_data import Report
 
 N_PART, SEED, SEED_GENCAST = 200, 20261217, 20261227
-OUT = []
-
-
-def say(text):
-    print(text, flush=True)
-    OUT.append(text)
 
 
 def summary(r):
@@ -46,12 +41,12 @@ def skip_draws(rng, n_event):
 
 
 def main(filepath, filename):
-    fp = hw.Footprints(filepath, filename)
-    n = len(fp)
-    X = {s: hw.load_ensemble(filepath, filename, s, 1, hw.MAX_LEAD)[1] for s in hw.SYSTEMS}
-    err = hw.load_mean_error(filepath, filename)[0]
-    raw = {s: st.subset_tables(X[s], fp.obs, fp.size, fp.w) for s in hw.SYSTEMS}
-    corrected = {s: st.subset_tables(X[s] - err[s][:, None], fp.obs, fp.size, fp.w) for s in err}
+    H, say = hw.Events(filepath, filename), Report(filepath, filename, 'split_half.txt')
+    n = len(H)
+    X = {s: H.ensemble(s, 1, hw.MAX_LEAD)[1] for s in hw.SYSTEMS}
+    err = H.mean_error()[0]
+    raw = {s: st.subset_tables(X[s], H.obs, H.size, H.w) for s in hw.SYSTEMS}
+    corrected = {s: st.subset_tables(X[s] - err[s][:, None], H.obs, H.size, H.w) for s in err}
 
     rng, rng_g = np.random.default_rng(SEED), np.random.default_rng(SEED_GENCAST)
     T = {}                                                          # (variant, system) -> partitions x 2 x events
@@ -61,7 +56,7 @@ def main(filepath, filename):
         halves['gencast'] = draw(rng_g, n, 20)
         for name, table in (('raw', raw), ('corrected', corrected)):
             for s in table:
-                T.setdefault((name, s), []).append([st.subset_limits(*table[s], h, fp.R) for h in halves[s]])
+                T.setdefault((name, s), []).append([st.subset_limits(*table[s], h, H.R) for h in halves[s]])
     T = {k: np.array(v) for k, v in T.items()}
 
     g = T['raw', 'gencast']
@@ -89,7 +84,7 @@ def main(filepath, filename):
     for label, fill in (('last computed lead', None), ('14 d', 14.)):
         t = g.copy()
         if fill is None:
-            gap = np.isnan(X['gencast'][:, 0, fp.start])
+            gap = np.isnan(X['gencast'][:, 0, H.start])
             last = np.where(gap.any(0), gap.argmax(0), hw.MAX_LEAD).astype(float)
             t = np.where(np.isnan(t), last, t)
         else:
@@ -97,14 +92,10 @@ def main(filepath, filename):
         w = rho(t[:, 0], t[:, 1])
         c = [np.median(rho(T['raw', s][:, 0], t[:, 0]) / np.sqrt(w * rho(T['raw', s][:, 0], T['raw', s][:, 1])))
              for s in ('fcn3', 'ifs_ens')]
-        say(f'undetermined GenCast half-limits set to {label}: corrected values {c[0]:.2f} (FCN3), {c[1]:.2f} (IFS-ENS)')
+        say(f'undetermined GenCast half-limits set to {label}: corrected values {c[0]:.2f} (FCN3), '
+            f'{c[1]:.2f} (IFS-ENS)')
 
-    # save
-    fname = os.path.join(hw.results_folder(filepath, filename), 'split_half.txt')
-    with open(fname, 'w') as f:
-        f.write('\n'.join(OUT) + '\n')
-    print(f'Saved the correlations to {fname}')
-
+    say.save()
 
 
 if __name__ == '__main__':

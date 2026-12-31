@@ -1,0 +1,16 @@
+== Main text, Fig. 1 A,B
+112 events; Lyapunov time 191.6 t.u.
+lower tier: 82 events, limits 69 to 76 t.u., median 72 t.u.
+upper tier: 30 events, limits 162 to 178 t.u., median 166.5 t.u.
+range of all limits: 0.36 to 0.93 Lyapunov times
+
+== Main text, Fig. 3 A,B
+bred and reference: rho 0.83 [0.73, 0.90]
+imperfect_model and reference: rho 0.82 [0.72, 0.89]
+
+== Main text, Fig. 4A; SI S6
+roles: isolated 68, second_subthreshold_first 16, first 14, second 14
+second peaks, limit and interval from the first peak: rho 0.94; limit minus interval 36 to 49 t.u.
+
+== Main text and SI S3. Growth of infinitesimal perturbations, in units of the Lyapunov exponent
+median before events: lower tier 14.7, upper tier 4.9; random windows 0.8

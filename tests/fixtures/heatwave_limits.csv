@@ -1,75 +1,223 @@
-event_id,region,limit_fcn3,censored_fcn3,limit_fcn3_21d,limit_ifs_ens,censored_ifs_ens,limit_gencast,censored_gencast,delta_K,R_K
-BRI-20190627,British Isles,6,False,,6,False,3,False,3.02177,2.22177
-BRI-20190722,British Isles,8,False,,5,False,7,False,1.22904,2.40302
-BRI-20190824,British Isles,5,False,,1,False,5,False,4.03896,1.94783
-BRI-20200806,British Isles,8,False,,8,False,8,False,1.92814,4.17847
-BRI-20210716,British Isles,8,False,,5,False,5,False,1.05168,2.82585
-BRI-20220710,British Isles,4,False,,0,False,3,False,2.122,2.71435
-BRI-20220717,British Isles,8,False,,12,False,7,False,2.15949,2.97393
-BRI-20220809,British Isles,7,False,,6,False,7,False,2.24526,2.04479
-BRI-20230612,British Isles,4,False,,3,False,2,False,5.01763,2.6
-BRI-20230904,British Isles,4,False,,2,False,3,False,4.03151,1.87385
-BRI-20250619,British Isles,5,False,,5,False,7,False,2.83269,2.69124
-BRI-20250710,British Isles,7,False,,8,False,7,False,1.87157,2.84337
-BRI-20250812,British Isles,4,False,,4,False,5,False,3.53253,2.33261
-CEN-20190625,Central Europe,8,False,,7,False,7,False,3.53516,3.80284
-CEN-20190723,Central Europe,6,False,,11,False,9,False,2.63574,3.36949
-CEN-20200730,Central Europe,4,False,,6,False,5,False,1.28263,3.44337
-CEN-20200807,Central Europe,9,False,,9,False,9,False,2.30973,4.31722
-CEN-20210617,Central Europe,5,False,,5,False,6,False,6.21941,3.73408
-CEN-20220718,Central Europe,12,False,,14,True,14,True,2.4933,3.4021
-CEN-20220803,Central Europe,14,True,14,14,True,10,False,1.74213,3.81696
-CEN-20230819,Central Europe,14,True,14,14,True,12,False,1.73849,3.02587
-CEN-20240811,Central Europe,8,False,,8,False,10,False,1.42168,2.93224
-CEN-20250629,Central Europe,12,False,,6,False,12,False,1.88029,3.00468
-CEN-20250809,Central Europe,10,False,,5,False,10,False,2.0156,3.44905
-IBE-20190626,Iberian Peninsula,6,False,,7,False,6,False,2.4995,3.23001
-IBE-20190722,Iberian Peninsula,5,False,,12,False,8,False,1.48136,2.59941
-IBE-20200730,Iberian Peninsula,4,False,,6,False,5,False,3.78883,2.79717
-IBE-20200806,Iberian Peninsula,8,False,,9,False,8,False,1.3733,3.35395
-IBE-20210811,Iberian Peninsula,5,False,,8,False,5,False,1.10619,2.6083
-IBE-20220613,Iberian Peninsula,5,False,,7,False,5,False,3.04621,3.75209
-IBE-20220709,Iberian Peninsula,11,False,,12,False,12,False,2.28689,3.56506
-IBE-20220723,Iberian Peninsula,5,False,,7,False,6,False,1.79887,2.05129
-IBE-20220801,Iberian Peninsula,8,False,,14,True,10,False,1.58254,2.84778
-IBE-20220810,Iberian Peninsula,7,False,,7,False,6,False,2.46371,3.23376
-IBE-20230710,Iberian Peninsula,9,False,,13,False,5,False,1.51541,2.46397
-IBE-20230717,Iberian Peninsula,9,False,,14,True,3,False,1.34751,2.17883
-IBE-20230806,Iberian Peninsula,9,False,,9,False,6,False,2.06917,3.30729
-IBE-20230819,Iberian Peninsula,14,True,14,14,True,13,False,1.19691,2.60526
-IBE-20240729,Iberian Peninsula,6,False,,10,False,9,False,2.45289,2.71448
-IBE-20240809,Iberian Peninsula,8,False,,14,True,10,False,0.596191,2.82209
-IBE-20250628,Iberian Peninsula,12,False,,13,False,12,False,2.74605,3.05683
-IBE-20250803,Iberian Peninsula,11,False,,14,True,9,False,0.0983565,3.59823
-IBE-20250807,Iberian Peninsula,10,False,,12,False,11,False,0.386254,3.20871
-MED-20190810,Mediterranean,8,False,,5,False,8,False,0.629876,2.45495
-MED-20200730,Mediterranean,9,False,,8,False,6,False,0.484505,2.46582
-MED-20210622,Mediterranean,4,False,,6,False,4,False,3.37593,2.68689
-MED-20210629,Mediterranean,8,False,,13,False,7,False,1.708,2.60756
-MED-20210727,Mediterranean,7,False,,8,False,4,False,0.847889,2.59099
-MED-20210808,Mediterranean,7,False,,6,False,7,False,1.4578,2.8064
-MED-20220722,Mediterranean,14,True,19,14,True,14,True,1.02994,2.60041
-MED-20230713,Mediterranean,12,False,,8,False,9,False,1.67095,2.80948
-MED-20230821,Mediterranean,13,False,,4,False,14,True,1.09876,1.99046
-MED-20240611,Mediterranean,8,False,,1,False,6,False,4.42185,2.64512
-MED-20240620,Mediterranean,7,False,,9,False,7,False,3.01101,2.76412
-MED-20240709,Mediterranean,8,False,,9,False,6,False,1.65625,2.36582
-MED-20240729,Mediterranean,6,False,,14,True,8,False,0.900458,1.96704
-MED-20240810,Mediterranean,6,False,,14,True,7,False,1.31401,2.29605
-MED-20250625,Mediterranean,11,False,,9,False,9,False,1.81654,3.11658
-MED-20250706,Mediterranean,14,True,19,13,False,8,False,1.46965,3.48737
-MED-20250721,Mediterranean,8,False,,8,False,7,False,1.4193,2.93639
-MED-20250809,Mediterranean,5,False,,8,False,6,False,0.556618,2.41915
-SCA-20190724,Scandinavia,8,False,,6,False,7,False,1.48082,3.78004
-SCA-20190826,Scandinavia,6,False,,4,False,5,False,3.66535,2.76928
-SCA-20200618,Scandinavia,5,False,,5,False,14,True,3.5381,3.35254
-SCA-20200807,Scandinavia,8,False,,6,False,7,False,2.01069,3.14825
-SCA-20200814,Scandinavia,14,True,15,6,False,7,False,1.64,3.26521
-SCA-20210702,Scandinavia,7,False,,9,False,9,False,2.15359,4.15746
-SCA-20210714,Scandinavia,6,False,,8,False,6,False,2.08829,3.651
-SCA-20210722,Scandinavia,14,True,20,14,True,11,False,0.872532,3.53716
-SCA-20220624,Scandinavia,5,False,,4,False,5,False,2.33478,3.62197
-SCA-20220719,Scandinavia,7,False,,7,False,7,False,-0.243315,3.6622
-SCA-20220812,Scandinavia,8,False,,7,False,10,False,1.68511,3.10242
-SCA-20230615,Scandinavia,8,False,,9,False,8,False,4.47139,3.51305
-SCA-20250711,Scandinavia,6,False,,6,False,9,False,1.26062,3.74646
+system,event,limit,censored,limit_21d
+fcn3,BRI-20190627,6,False,6
+fcn3,BRI-20190722,8,False,8
+fcn3,BRI-20190824,5,False,5
+fcn3,BRI-20200806,8,False,8
+fcn3,BRI-20210716,8,False,8
+fcn3,BRI-20220710,4,False,4
+fcn3,BRI-20220717,8,False,8
+fcn3,BRI-20220809,7,False,7
+fcn3,BRI-20230612,4,False,4
+fcn3,BRI-20230904,4,False,4
+fcn3,BRI-20250619,5,False,5
+fcn3,BRI-20250710,7,False,7
+fcn3,BRI-20250812,4,False,4
+fcn3,CEN-20190625,8,False,8
+fcn3,CEN-20190723,6,False,6
+fcn3,CEN-20200730,4,False,4
+fcn3,CEN-20200807,9,False,9
+fcn3,CEN-20210617,5,False,5
+fcn3,CEN-20220718,12,False,12
+fcn3,CEN-20220803,14,True,14
+fcn3,CEN-20230819,14,True,14
+fcn3,CEN-20240811,8,False,8
+fcn3,CEN-20250629,12,False,12
+fcn3,CEN-20250809,10,False,10
+fcn3,IBE-20190626,6,False,6
+fcn3,IBE-20190722,5,False,5
+fcn3,IBE-20200730,4,False,4
+fcn3,IBE-20200806,8,False,8
+fcn3,IBE-20210811,5,False,5
+fcn3,IBE-20220613,5,False,5
+fcn3,IBE-20220709,11,False,11
+fcn3,IBE-20220723,5,False,5
+fcn3,IBE-20220801,8,False,8
+fcn3,IBE-20220810,7,False,7
+fcn3,IBE-20230710,9,False,9
+fcn3,IBE-20230717,9,False,9
+fcn3,IBE-20230806,9,False,9
+fcn3,IBE-20230819,14,True,14
+fcn3,IBE-20240729,6,False,6
+fcn3,IBE-20240809,8,False,8
+fcn3,IBE-20250628,12,False,12
+fcn3,IBE-20250803,11,False,11
+fcn3,IBE-20250807,10,False,10
+fcn3,MED-20190810,8,False,8
+fcn3,MED-20200730,9,False,9
+fcn3,MED-20210622,4,False,4
+fcn3,MED-20210629,8,False,8
+fcn3,MED-20210727,7,False,7
+fcn3,MED-20210808,7,False,7
+fcn3,MED-20220722,14,True,19
+fcn3,MED-20230713,12,False,12
+fcn3,MED-20230821,13,False,13
+fcn3,MED-20240611,8,False,8
+fcn3,MED-20240620,7,False,7
+fcn3,MED-20240709,8,False,8
+fcn3,MED-20240729,6,False,6
+fcn3,MED-20240810,6,False,6
+fcn3,MED-20250625,11,False,11
+fcn3,MED-20250706,14,True,19
+fcn3,MED-20250721,8,False,8
+fcn3,MED-20250809,5,False,5
+fcn3,SCA-20190724,8,False,8
+fcn3,SCA-20190826,6,False,6
+fcn3,SCA-20200618,5,False,5
+fcn3,SCA-20200807,8,False,8
+fcn3,SCA-20200814,14,True,15
+fcn3,SCA-20210702,7,False,7
+fcn3,SCA-20210714,6,False,6
+fcn3,SCA-20210722,14,True,20
+fcn3,SCA-20220624,5,False,5
+fcn3,SCA-20220719,7,False,7
+fcn3,SCA-20220812,8,False,8
+fcn3,SCA-20230615,8,False,8
+fcn3,SCA-20250711,6,False,6
+ifs_ens,BRI-20190627,6,False,
+ifs_ens,BRI-20190722,5,False,
+ifs_ens,BRI-20190824,1,False,
+ifs_ens,BRI-20200806,8,False,
+ifs_ens,BRI-20210716,5,False,
+ifs_ens,BRI-20220710,0,False,
+ifs_ens,BRI-20220717,12,False,
+ifs_ens,BRI-20220809,6,False,
+ifs_ens,BRI-20230612,3,False,
+ifs_ens,BRI-20230904,2,False,
+ifs_ens,BRI-20250619,5,False,
+ifs_ens,BRI-20250710,8,False,
+ifs_ens,BRI-20250812,4,False,
+ifs_ens,CEN-20190625,7,False,
+ifs_ens,CEN-20190723,11,False,
+ifs_ens,CEN-20200730,6,False,
+ifs_ens,CEN-20200807,9,False,
+ifs_ens,CEN-20210617,5,False,
+ifs_ens,CEN-20220718,14,True,
+ifs_ens,CEN-20220803,14,True,
+ifs_ens,CEN-20230819,14,True,
+ifs_ens,CEN-20240811,8,False,
+ifs_ens,CEN-20250629,6,False,
+ifs_ens,CEN-20250809,5,False,
+ifs_ens,IBE-20190626,7,False,
+ifs_ens,IBE-20190722,12,False,
+ifs_ens,IBE-20200730,6,False,
+ifs_ens,IBE-20200806,9,False,
+ifs_ens,IBE-20210811,8,False,
+ifs_ens,IBE-20220613,7,False,
+ifs_ens,IBE-20220709,12,False,
+ifs_ens,IBE-20220723,7,False,
+ifs_ens,IBE-20220801,14,True,
+ifs_ens,IBE-20220810,7,False,
+ifs_ens,IBE-20230710,13,False,
+ifs_ens,IBE-20230717,14,True,
+ifs_ens,IBE-20230806,9,False,
+ifs_ens,IBE-20230819,14,True,
+ifs_ens,IBE-20240729,10,False,
+ifs_ens,IBE-20240809,14,True,
+ifs_ens,IBE-20250628,13,False,
+ifs_ens,IBE-20250803,14,True,
+ifs_ens,IBE-20250807,12,False,
+ifs_ens,MED-20190810,5,False,
+ifs_ens,MED-20200730,8,False,
+ifs_ens,MED-20210622,6,False,
+ifs_ens,MED-20210629,13,False,
+ifs_ens,MED-20210727,8,False,
+ifs_ens,MED-20210808,6,False,
+ifs_ens,MED-20220722,14,True,
+ifs_ens,MED-20230713,8,False,
+ifs_ens,MED-20230821,4,False,
+ifs_ens,MED-20240611,1,False,
+ifs_ens,MED-20240620,9,False,
+ifs_ens,MED-20240709,9,False,
+ifs_ens,MED-20240729,14,True,
+ifs_ens,MED-20240810,14,True,
+ifs_ens,MED-20250625,9,False,
+ifs_ens,MED-20250706,13,False,
+ifs_ens,MED-20250721,8,False,
+ifs_ens,MED-20250809,8,False,
+ifs_ens,SCA-20190724,6,False,
+ifs_ens,SCA-20190826,4,False,
+ifs_ens,SCA-20200618,5,False,
+ifs_ens,SCA-20200807,6,False,
+ifs_ens,SCA-20200814,6,False,
+ifs_ens,SCA-20210702,9,False,
+ifs_ens,SCA-20210714,8,False,
+ifs_ens,SCA-20210722,14,True,
+ifs_ens,SCA-20220624,4,False,
+ifs_ens,SCA-20220719,7,False,
+ifs_ens,SCA-20220812,7,False,
+ifs_ens,SCA-20230615,9,False,
+ifs_ens,SCA-20250711,6,False,
+gencast,BRI-20190627,3,False,
+gencast,BRI-20190722,7,False,
+gencast,BRI-20190824,5,False,
+gencast,BRI-20200806,8,False,
+gencast,BRI-20210716,5,False,
+gencast,BRI-20220710,3,False,
+gencast,BRI-20220717,7,False,
+gencast,BRI-20220809,7,False,
+gencast,BRI-20230612,2,False,
+gencast,BRI-20230904,3,False,
+gencast,BRI-20250619,7,False,
+gencast,BRI-20250710,7,False,
+gencast,BRI-20250812,5,False,
+gencast,CEN-20190625,7,False,
+gencast,CEN-20190723,9,False,
+gencast,CEN-20200730,5,False,
+gencast,CEN-20200807,9,False,
+gencast,CEN-20210617,6,False,
+gencast,CEN-20220718,14,True,
+gencast,CEN-20220803,10,False,
+gencast,CEN-20230819,12,False,
+gencast,CEN-20240811,10,False,
+gencast,CEN-20250629,12,False,
+gencast,CEN-20250809,10,False,
+gencast,IBE-20190626,6,False,
+gencast,IBE-20190722,8,False,
+gencast,IBE-20200730,5,False,
+gencast,IBE-20200806,8,False,
+gencast,IBE-20210811,5,False,
+gencast,IBE-20220613,5,False,
+gencast,IBE-20220709,12,False,
+gencast,IBE-20220723,6,False,
+gencast,IBE-20220801,10,False,
+gencast,IBE-20220810,6,False,
+gencast,IBE-20230710,5,False,
+gencast,IBE-20230717,3,False,
+gencast,IBE-20230806,6,False,
+gencast,IBE-20230819,13,False,
+gencast,IBE-20240729,9,False,
+gencast,IBE-20240809,10,False,
+gencast,IBE-20250628,12,False,
+gencast,IBE-20250803,9,False,
+gencast,IBE-20250807,11,False,
+gencast,MED-20190810,8,False,
+gencast,MED-20200730,6,False,
+gencast,MED-20210622,4,False,
+gencast,MED-20210629,7,False,
+gencast,MED-20210727,4,False,
+gencast,MED-20210808,7,False,
+gencast,MED-20220722,14,True,
+gencast,MED-20230713,9,False,
+gencast,MED-20230821,14,True,
+gencast,MED-20240611,6,False,
+gencast,MED-20240620,7,False,
+gencast,MED-20240709,6,False,
+gencast,MED-20240729,8,False,
+gencast,MED-20240810,7,False,
+gencast,MED-20250625,9,False,
+gencast,MED-20250706,8,False,
+gencast,MED-20250721,7,False,
+gencast,MED-20250809,6,False,
+gencast,SCA-20190724,7,False,
+gencast,SCA-20190826,5,False,
+gencast,SCA-20200618,14,True,
+gencast,SCA-20200807,7,False,
+gencast,SCA-20200814,7,False,
+gencast,SCA-20210702,9,False,
+gencast,SCA-20210714,6,False,
+gencast,SCA-20210722,11,False,
+gencast,SCA-20220624,5,False,
+gencast,SCA-20220719,7,False,
+gencast,SCA-20220812,10,False,
+gencast,SCA-20230615,8,False,
+gencast,SCA-20250711,9,False,

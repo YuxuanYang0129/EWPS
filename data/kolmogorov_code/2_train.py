@@ -1,3 +1,4 @@
+#!/usr/bin/env python
 """Train a diffusion model on a DNS velocity record (GPU).
 
     python 1_dns.py simulate --output train_record --duration 10000 --spinup 100
@@ -16,14 +17,14 @@ import torch
 
 from diffusion import MEAN, STD, DiffusionModel
 
-MODELS = ("Conv", "ConvAtt", "ResAtt")
+MODELS = ('Conv', 'ConvAtt', 'ResAtt')
 
 
 class FramePairs(torch.utils.data.Dataset):
     """Consecutive frame pairs (0, 1), (2, 3), ..., each shifted at random by -1, 0 or 1 frame."""
 
     def __init__(self, record):
-        self.velocity = np.load(os.path.join(record, "velocity.npy"), mmap_mode="r")
+        self.velocity = np.load(os.path.join(record, 'velocity.npy'), mmap_mode='r')
         self.mean, self.std = (np.array(v, np.float32)[:, None, None] for v in (MEAN, STD))
 
     def __len__(self):
@@ -37,17 +38,18 @@ class FramePairs(torch.utils.data.Dataset):
 
 def main():
     p = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-    p.add_argument("--model", required=True, choices=MODELS)
-    p.add_argument("--record", required=True)
-    p.add_argument("--output", required=True)
-    p.add_argument("--epochs", type=int, default=1000)
-    p.add_argument("--batch", type=int, help="default: 300 for Conv, 150 otherwise")
-    p.add_argument("--workers", type=int, default=8)
-    p.add_argument("--device", default="cuda")
+    p.add_argument('--model', required=True, choices=MODELS)
+    p.add_argument('--record', required=True)
+    p.add_argument('--output', required=True)
+    p.add_argument('--epochs', type=int, default=1000)
+    p.add_argument('--batch', type=int, help='default: 300 for Conv, 150 otherwise')
+    p.add_argument('--workers', type=int, default=8)
+    p.add_argument('--device', default='cuda')
     args = p.parse_args()
     os.makedirs(args.output, exist_ok=True)
-    loader = torch.utils.data.DataLoader(FramePairs(args.record), batch_size=args.batch or (300 if args.model == "Conv" else 150),
-                                         shuffle=True, drop_last=True, num_workers=args.workers)
+    batch = args.batch or (300 if args.model == 'Conv' else 150)
+    loader = torch.utils.data.DataLoader(FramePairs(args.record), batch_size=batch, shuffle=True, drop_last=True,
+                                         num_workers=args.workers)
     model = DiffusionModel(args.model).to(args.device).train()
     optimizer = torch.optim.Adam(model.parameters(), lr=1e-4)
     best = np.inf
@@ -60,11 +62,11 @@ def main():
             loss.backward()
             optimizer.step()
             losses.append(loss.item())
-        print(f"epoch {epoch}: loss {np.mean(losses):.6f}", flush=True)
+        print(f'epoch {epoch}: loss {np.mean(losses):.6f}', flush=True)
         if np.mean(losses) < best:
             best = np.mean(losses)
-            torch.save(model.state_dict(), os.path.join(args.output, f"{args.model}.pt"))
+            torch.save(model.state_dict(), os.path.join(args.output, f'{args.model}.pt'))
 
 
-if __name__ == "__main__":
+if __name__ == '__main__':
     main()

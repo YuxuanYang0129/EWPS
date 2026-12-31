@@ -1,3 +1,4 @@
+#!/usr/bin/env python
 """Generate the FHN test record (10^6 t.u. after a 2,000 t.u. transient), detect the extreme events and classify them.
 
     python 1_generate_record.py [--length 1000000] [--window 350]
@@ -41,7 +42,7 @@ def simulate(length):
         path = path[1:] if start else path
         out[start:start + len(path)] = path.reshape(len(path), 2, N)
         if start % (10 * CHUNK) == 0:
-            print(f"  t = {start + len(path)} / {len(times)}", flush=True)
+            print(f'  t = {start + len(path)} / {len(times)}', flush=True)
     return out[TRANSIENT:]
 
 
@@ -58,22 +59,22 @@ def classify(q, peaks):
     local maximum below the threshold (height >= 0.4, prominence >= 0.02) are second peaks with a sub-threshold
     first peak. All other events are isolated.
     """
-    role, interval = np.full(len(peaks), "isolated", object), np.full(len(peaks), np.nan)
+    role, interval = np.full(len(peaks), 'isolated', object), np.full(len(peaks), np.nan)
     for i in np.flatnonzero(np.diff(peaks) < 335):
-        role[i], role[i + 1], interval[i + 1] = "first", "second", peaks[i + 1] - peaks[i]
+        role[i], role[i + 1], interval[i + 1] = 'first', 'second', peaks[i + 1] - peaks[i]
     local = find_peaks(q.astype(float), height=0.4, prominence=0.02, distance=20)[0]
     local = local[q[local] < THRESHOLD]
-    for i in np.flatnonzero(role == "isolated"):
+    for i in np.flatnonzero(role == 'isolated'):
         before = local[(local >= peaks[i] - 170) & (local <= peaks[i] - 100)]
         if len(before):
-            role[i], interval[i] = "second_subthreshold_first", peaks[i] - before[np.argmax(q[before])]
+            role[i], interval[i] = 'second_subthreshold_first', peaks[i] - before[np.argmax(q[before])]
     return role, interval
 
 
 def main():
     p = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-    p.add_argument("--length", type=int, default=1_000_000)
-    p.add_argument("--window", type=int, default=350)
+    p.add_argument('--length', type=int, default=1_000_000)
+    p.add_argument('--window', type=int, default=350)
     args = p.parse_args()
     os.makedirs(REBUILT, exist_ok=True)
     states = simulate(args.length)
@@ -82,11 +83,12 @@ def main():
     role, interval = classify(q, peaks)
     table = pd.DataFrame(dict(peak_index=peaks, q_peak=q[peaks], role=role, interval_from_first_peak=interval))
     table = table[(peaks >= max(MIN_HISTORY, args.window))]
-    table.to_csv(os.path.join(REBUILT, "events.csv"), index_label="event", float_format="%.9g")
-    np.save(os.path.join(REBUILT, "observable.npy"), q)
-    np.save(os.path.join(REBUILT, "event_windows.npy"), np.stack([states[p - args.window:p + 1] for p in table.peak_index]))
-    print(f"{len(table)} events written to {REBUILT}")
+    table.to_csv(os.path.join(REBUILT, 'events.csv'), index_label='event', float_format='%.9g')
+    np.save(os.path.join(REBUILT, 'observable.npy'), q)
+    windows = np.stack([states[p - args.window:p + 1] for p in table.peak_index])
+    np.save(os.path.join(REBUILT, 'event_windows.npy'), windows)
+    print(f'{len(table)} events written to {REBUILT}')
 
 
-if __name__ == "__main__":
+if __name__ == '__main__':
     main()

@@ -2,10 +2,9 @@
 
 set -e
 cd "$(dirname "$0")"
-systems="fhn_kolmogorov fhn kolmogorov heatwave"
 
-for system in $systems; do
+for figures in fhn kolmogorov heatwave combined; do
     echo " "
-    echo python3 driver_${system}_plotting.py ../data/datasets $system
-    python3 driver_${system}_plotting.py ../data/datasets $system
+    echo python3 driver_${figures}_plotting.py ../data/datasets
+    python3 driver_${figures}_plotting.py ../data/datasets
 done

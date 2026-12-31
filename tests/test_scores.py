@@ -138,3 +138,21 @@ def test_rank_correlations():
 def test_wilcoxon_discards_zeros():
     d = np.array([0, 0, 1, -2, 3, 4, 5, -1, 2, 6])
     assert st.wilcoxon_p(d) == pytest.approx(stats.wilcoxon(d, zero_method="wilcox").pvalue)
+
+
+def test_group_weights_share_ties():
+    limits = np.array([1, 1, 1, 2, 2, 3, 4, 5, 6, 6])              # 20% of 10 events = 2 events
+    np.testing.assert_allclose(st.group_weights(limits, "low"), [2 / 3] * 3 + [0] * 7)
+    np.testing.assert_allclose(st.group_weights(limits, "high"), [0] * 8 + [1, 1])
+
+
+def test_group_tests():
+    rng = np.random.default_rng(3)
+    limits, x = np.arange(50.), rng.normal(size=50)
+    x[:10] += 3                                                    # the group with the lowest limits
+    low, high = st.group_weights(limits, "low"), st.group_weights(limits, "high")
+    d, p, null = st.group_permutation(x, low, high, two_sided=True, seed=0, n_perm=500)
+    assert d == pytest.approx(x[:10].mean() - x[-10:].mean()) == pytest.approx(st.group_difference(x, low, high))
+    assert p == (np.sum(np.abs(null) >= abs(d)) + 1) / 501 < 0.02 and abs(null.mean()) < 0.2
+    lower, upper = st.group_difference_ci(x, low, high, seed=0, n_boot=500)
+    assert lower < d < upper

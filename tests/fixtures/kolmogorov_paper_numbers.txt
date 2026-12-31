@@ -1,0 +1,22 @@
+== Main text, Fig. 1 C,D
+134 events; threshold 18.85; Lyapunov time 3.26 t.u.
+limits 3 to 13 t.u., 0.92 to 3.98 Lyapunov times
+
+== Main text, Fig. 3 C,D
+Conv and ConvAtt: rho 0.75 [0.66, 0.83]
+Conv and ResAtt: rho 0.53 [0.39, 0.66]
+ConvAtt and ResAtt: rho 0.55 [0.40, 0.68]
+
+== Main text and SI S5, Fig. S3. Events with the lowest and highest 20% of the limits
+groups from Conv, limits from ConvAtt: high minus low 4.21 t.u., p = 0.0001
+groups from Conv, limits from ResAtt: high minus low 2.96 t.u., p = 0.0001
+groups from ConvAtt, limits from Conv: high minus low 3.44 t.u., p = 0.0001
+groups from ConvAtt, limits from ResAtt: high minus low 2.92 t.u., p = 0.0001
+groups from ResAtt, limits from Conv: high minus low 2.53 t.u., p = 0.0001
+groups from ResAtt, limits from ConvAtt: high minus low 3.05 t.u., p = 0.0001
+DNS error, groups from Conv: low minus high 1.08, p = 0.0010; DNS error and limits of all events: rho -0.23 [-0.40, -0.06]
+DNS error, groups from ConvAtt: low minus high 1.17, p = 0.0001; DNS error and limits of all events: rho -0.26 [-0.42, -0.10]
+DNS error, groups from ResAtt: low minus high 0.78, p = 0.0021; DNS error and limits of all events: rho -0.12 [-0.29, 0.04]
+
+== Main text and SI S3. Growth of small perturbations, in units of the Lyapunov exponent
+median before events 1.7, random windows 1.05; growth and limits: rho -0.43
