@@ -65,7 +65,7 @@ if __name__ == '__main__':
             ds = xr.Dataset(dict(median_limit=(dims, med, dict(units='days')),
                                  median_censored=(dims, cens.astype('i1')), n_events=(dims, n)),
                             coords=dict(latitude=hw.LAT, longitude=hw.LON))
-            ds.to_netcdf(os.path.join(results_path, 'gridpoint_limits.nc'),
+            ds.to_netcdf(os.path.join(results_path, 'gridpoint_limits.nc'), engine='netcdf4',
                          encoding=dict(median_limit=dict(zlib=True), n_events=dict(zlib=True)))
     limits['delta_K'], limits['R_K'] = fp.delta, fp.R
 

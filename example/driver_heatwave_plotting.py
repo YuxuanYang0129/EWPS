@@ -1,7 +1,7 @@
 """Figures of the heatwave results. Run driver_heatwave.py first.
 
 Saves Fig. 2, Fig. 3 E and F, Fig. S1 and Fig. S4 of the paper in filepath/results_filename/figures. The other
-panels of Fig. 3 show the two other systems of the paper, which are not part of this repository yet.
+panels of Fig. 3 show the two other systems of the paper; driver_fhn_kolmogorov_plotting.py draws them.
 """
 import os
 import sys

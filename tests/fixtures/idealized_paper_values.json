@@ -1,0 +1,72 @@
+{
+  "_source": "Numbers printed in the main text and the SI Appendix, not output of this code",
+  "fhn": {
+    "events": 112,
+    "roles": {"isolated": 68, "first": 14, "second": 14, "second_subthreshold_first": 16},
+    "lower_tier": {"events": 82, "range": [69, 76], "median": 72},
+    "upper_tier": {"events": 30, "range": [162, 178], "median": 166.5},
+    "lyapunov_time": 191.6,
+    "growth_over_lambda1": {"lower": 14.7, "upper": 4.9, "random": 0.8},
+    "limit_vs_interval": 0.94,
+    "excess_over_interval": [36, 49],
+    "example_event": {"event": 18, "limit": 72}
+  },
+  "kolmogorov": {
+    "events": 134,
+    "threshold": 18.85,
+    "range": [3, 13],
+    "lyapunov_time": 3.26,
+    "growth_over_lambda1": {"events": 1.7, "random": 1.05},
+    "growth_vs_limit": -0.43,
+    "example_event": {"event": 30, "limit": 5},
+    "model_correlation": {"Conv-ConvAtt": 0.75, "Conv-ResAtt": 0.53},
+    "group_difference_range": [2.53, 4.21],
+    "dns_error_gap": {"Conv": 1.08, "ConvAtt": 1.17, "ResAtt": 0.78},
+    "dns_error_vs_limit": {"Conv": -0.23, "ConvAtt": -0.26, "ResAtt": -0.12}
+  },
+  "table_S2": {
+    "_columns": ["ensemble", "delta", "median_lower", "median_upper", "rho_1", "ci_low", "ci_high", "rho_2", "r_12"],
+    "rows": [
+      ["gaussian", 0.002, 572.5, 191.5, -0.48, -0.60, -0.31, -0.48, 0.98],
+      ["gaussian", 0.005, 233, 184, -0.40, -0.54, -0.20, -0.37, 0.88],
+      ["gaussian", 0.01, 89, 179.5, 0.60, 0.46, 0.73, 0.53, 0.57],
+      ["gaussian", 0.02, 79, 174, 0.73, 0.59, 0.84, 0.80, 0.77],
+      ["gaussian", 0.05, 72, 167, 0.78, 0.66, 0.87, 0.79, 0.78],
+      ["gaussian", 0.1, 66, 158.5, 0.80, 0.68, 0.88, 0.80, 0.86],
+      ["gaussian", 0.2, 62, 152.5, 0.83, 0.73, 0.90, 0.78, 0.84],
+      ["gaussian", 0.5, 56, 147.5, 0.80, 0.66, 0.90, 0.74, 0.87],
+      ["bred", 0.05, 57.5, 149.5, 0.83, 0.73, 0.90, 0.88, 0.92],
+      ["bred", 0.005, 221.5, 170.5, -0.37, -0.52, -0.16, -0.35, 0.93],
+      ["imperfect_model", 0.05, 64, 146, 0.82, 0.72, 0.89, 0.76, 0.73]
+    ]
+  },
+  "table_S4": {
+    "_columns": ["ensemble", "delta", "rho_1", "rho_2", "r_12"],
+    "rows": [
+      ["gaussian", 0.002, 0.98, 0.95, 0.96],
+      ["gaussian", 0.005, 0.97, 0.97, 0.97],
+      ["gaussian", 0.01, 0.95, 0.96, 0.93],
+      ["gaussian", 0.02, 0.98, 0.96, 0.96],
+      ["gaussian", 0.05, 0.96, 0.94, 0.92],
+      ["gaussian", 0.1, 0.97, 0.92, 0.90],
+      ["gaussian", 0.2, 0.97, 0.97, 0.95],
+      ["gaussian", 0.5, 0.60, 0.60, 0.97],
+      ["bred", 0.05, 0.96, 0.92, 0.96],
+      ["bred", 0.005, 0.94, 0.93, 0.94],
+      ["imperfect_model", 0.05, 0.55, 0.57, 0.94]
+    ]
+  },
+  "table_S5": {
+    "_columns": ["cutoff", "rho", "ci_low", "ci_high", "mean_limit", "unresolved", "rho_refilled"],
+    "rows": [
+      ["full", 1, null, null, 5.92, 0, null],
+      ["0.15", 0.98, 0.97, 0.99, 5.87, 0, null],
+      ["0.20", 0.95, 0.92, 0.97, 5.87, 0, 0.92],
+      ["0.25", 0.70, 0.57, 0.80, 5.25, 0, 0.72],
+      ["0.30", 0.42, 0.27, 0.56, 4.17, 5, 0.56],
+      ["0.35", 0.37, 0.22, 0.52, 4.05, 7, 0.44],
+      ["0.40", 0.27, 0.11, 0.42, 3.58, 12, 0.37],
+      ["0.45", 0.17, -0.01, 0.33, 3.28, 9, 0.36]
+    ]
+  }
+}

@@ -1,8 +1,92 @@
-# Data of the European Heatwaves
+# Data
 
-The folder [datasets/heatwave](datasets/heatwave) holds the 74 heatwave onsets of 2019-2025 and their forecasts by FourCastNet 3 (FCN3), IFS-ENS and GenCast. All results are computed from these files, without a GPU and without further downloads.
+The folder [datasets](datasets) holds the data of the three systems of the paper. All results are computed from these files, without a GPU and without further downloads. The other folders hold the scripts that produced them; these scripts never write to `datasets`.
 
-## Files
+- [FHN network](#fhn-network)
+- [Kolmogorov flow](#kolmogorov-flow)
+- [European heatwaves](#european-heatwaves)
+
+For the two idealized systems, time is in time units (t.u.), and `event` counts the rows of `events.csv` from 0. `.npy` and `.npz` files are read with `numpy.load`, `.csv` and `.csv.gz` files with `pandas.read_csv`. The scores and limits of any run are obtained with (from folder `scripts`):
+
+```python
+import fhn
+import kolmogorov as kol
+
+T, at_least = fhn.Events("../data/datasets").limit("bred", delta=0.05, realization=1)          # 112 FHN events
+T, at_least = kol.Events("../data/datasets").limit("Conv", cutoff="0.30", band="refilled")     # 134 Kolmogorov events
+```
+
+## FHN Network
+
+A network of 101 coupled FitzHugh-Nagumo units. An extreme event is an excursion of the network mean q of x above 0.6.
+
+### Files
+
+| File in `datasets/fhn` | Content |
+|---|---|
+| `observable.npy` | q(t), one value per t.u. over 10^6 t.u. |
+| `events.csv` | event time (index into `observable.npy`), peak value, role in the excitation sequence, interval from the first peak |
+| `scores.csv.gz` | CRPS and fraction of members with q >= 0.6 for every ensemble, amplitude `delta`, noise realization, event and lead; `reference` is the ensemble of the main text, `reference_later_leads` holds its leads after the first failure, up to 200 t.u. (Fig. 1B) |
+| `event_windows.npy` | states (event, time, variable x or y, unit) from 350 t.u. before each event to the event |
+| `example_units.npy` | x of every unit from 90 t.u. before to 10 t.u. after the event in Fig. 1A |
+| `growth_rates.csv`, `growth_start_states.npy` | Lyapunov exponent and growth rates before events, and the state each of these runs starts from |
+
+### Scripts that produced the files
+
+They need no packages beyond `tests/requirements.txt`. The docstring of each script describes its options.
+
+| Script in `fhn_code` | Purpose | Cost |
+|---|---|---|
+| `1_generate_record.py` | record, events and their roles | 1 min |
+| `2_run_ensembles.py` | ensembles `reference`, `gaussian`, `bred` and `imperfect_model` | 0.5-3 min per event and core |
+| `3_growth_rates.py` | Lyapunov time and growth rates before events | seconds per event; about 10 min per Lyapunov run |
+
+The ensembles are reproduced to rounding errors. At perturbation amplitudes of 1% or less some limits exceed 300 t.u., so these ensembles need longer windows before the events: `python 1_generate_record.py --window 1250`, then `python 2_run_ensembles.py --ensemble gaussian --delta 0.01 --record rebuilt`.
+
+## Kolmogorov Flow
+
+Two-dimensional Kolmogorov flow at a Reynolds number of 100. An extreme event is a peak of the domain-mean enstrophy q above its 99th percentile.
+
+### Files
+
+| File in `datasets/kolmogorov` | Content |
+|---|---|
+| `enstrophy.npy` | q(t), every 0.1 t.u. over 20,000 t.u. |
+| `events.csv` | event time (index into `enstrophy.npy`), peak value, duration |
+| `forecast_members.npz` | enstrophy of the 50 members at the event time, for every diffusion model, cutoff, treatment of the removed scales (filtered or refilled), event and lead |
+| `initial_states.npy` | true states 1-15 t.u. before each event, as Fourier coefficients of the vorticity (event, lead - 1, k_x = -32...32, k_y = 0...32) in single precision |
+| `example_vorticity.npy` | vorticity of the event in Fig. 1C |
+| `refill_climatology.npz` | mean and anomaly amplitude of the velocity spectrum in the training simulation, used to refill the removed scales |
+| `refill_initial_enstrophy.csv` | enstrophy of the initial states before and after filtering and refilling (Fig. S6A) |
+| `dns_members.npz` | enstrophy at the event time in the simulation from the true state and in 100 perturbed simulations |
+| `dns_runs.csv`, `dns_states.npy` | perturbed simulations, Lyapunov exponent and growth rates, and the state each of these runs starts from, as Fourier coefficients of the velocity in double precision |
+| `models/Conv.pt`, `ConvAtt.pt`, `ResAtt.pt` | weights of the three diffusion models (PyTorch) |
+
+### Scripts that produced the files
+
+The packages they need are listed in [requirements.txt](kolmogorov_code/requirements.txt). The docstring of each script describes its options.
+
+| Script in `kolmogorov_code` | Purpose | Cost |
+|---|---|---|
+| `1_dns.py simulate`, `events` | simulation of a new record, detection of its events | about 20 h for 20,000 t.u. |
+| `1_dns.py ensemble` | perturbed simulations of the events | 30 min per event and core |
+| `1_dns.py growth` | Lyapunov time and growth rates before events | 3-6 min per event; about 1 h per Lyapunov run |
+| `2_train.py` | training of a diffusion model | 1 GPU |
+| `3_run_forecasts.py` | forecasts of the diffusion models, also from filtered and refilled initial states | 1 GPU, 5-10 min per event |
+
+- The record of the paper started from a random field without a fixed seed, so a new simulation has other events. The forecasts and perturbed simulations of the paper can be repeated from the stored states.
+- `3_run_forecasts.py` reproduces the stored members up to small differences on the same type of GPU (NVIDIA RTX 3090), because the initial states are stored in single precision. The random numbers of other hardware or library versions can differ, which changes individual members.
+- `2_train.py` reproduces the training procedure, not the released weights.
+
+### Third-party code
+
+`diffusion.py` is adapted from [autoreg-pde-diffusion](https://github.com/tum-pbs/autoreg-pde-diffusion) (MIT license, [LICENSE-ACDM](kolmogorov_code/LICENSE-ACDM)). `1_dns.py` uses the solver [KolSol](https://github.com/MagriLab/KolSol).
+
+## European Heatwaves
+
+The folder [datasets/heatwave](datasets/heatwave) holds the 74 heatwave onsets of 2019-2025 and their forecasts by FourCastNet 3 (FCN3), IFS-ENS and GenCast.
+
+### Files
 
 The forecast quantity is $T_x$, the maximum of the 00 and 12 UTC 2-m temperatures on the onset day, in K. Values are stored only at the 0.25-degree grid points of the event footprints. The points of all events follow one another in the order of `events.csv`; `row_size` in `footprints.nc` is the number of points of each event.
 
@@ -19,7 +103,7 @@ The forecast quantity is $T_x$, the maximum of the 00 and 12 UTC 2-m temperature
 
 A lead of T days means a start at 00 UTC, T days before the onset day. GenCast, and FCN3 beyond 14 d, were run only as far as needed to find the first failure; the other leads are missing values. Forecast temperatures are rounded to 0.01 K.
 
-## Scripts that produced the files
+### Scripts that produced the files
 
 The folder [heatwave_code](heatwave_code) holds condensed versions of the scripts that produced the data. They are not needed to reproduce the results, and they never write to `datasets`. Script 2 gives the events, footprints and reference scores bit for bit. Scripts 3 and 4 have not been run on a GPU in this condensed form; only their input fields were compared with those of the original scripts. The packages they need are listed in [requirements.txt](heatwave_code/requirements.txt).
 
@@ -34,7 +118,7 @@ The folder [heatwave_code](heatwave_code) holds condensed versions of the script
 
 The random seeds are fixed in scripts 3 and 4. Results on other hardware or with other library versions can differ slightly.
 
-## Sources and Terms of Use
+### Sources and Terms of Use
 
 - ERA5: Copernicus Climate Change Service (Hersbach et al. 2020), Copernicus licence.
 - IFS-ENS 2023-2025: ECMWF open data, CC BY 4.0.

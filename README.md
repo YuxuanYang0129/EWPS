@@ -16,7 +16,7 @@
 
 Python code supports the manuscript "Persistent hierarchies of extreme-event predictability," which introduces the event-wise predictability score (EWPS) and the predictability limit $T_e^\ast$ of single extreme events.
 
-This repository contains the part of the manuscript on European heatwaves. The other two systems of the manuscript are not included yet.
+The repository contains the code and data for the three systems of the manuscript: a network of FitzHugh-Nagumo (FHN) oscillators, the two-dimensional Kolmogorov flow, and European heatwaves.
 
 Citation to the paper:
 ```
@@ -40,6 +40,12 @@ Here $F_{e,i,T}$ is the ensemble forecast and $y_{e,i}$ the observed value at po
 
 A perfect forecast has $S_e = 1$. At $S_e \leq 0$ the forecast is no better than the reference. The predictability limit $T_e^\ast$ is the last lead time before the first $S_e(T) \leq 0$.
 
+The limits differ widely among the events of one system. In the two idealized systems, the FHN network and the Kolmogorov flow, the events are extremes of one observable of the whole system:
+
+<img src="figures/fig1_event_scores.png" width="700">
+
+Event-wise predictability in the FHN network (A, B) and the Kolmogorov flow (C, D) (Figure 1 of the manuscript). (A, C) One event in each system. (B, D) Score of every event (rows) against the start of the forecast; black marks show the limit.
+
 For the 74 European heatwaves of 2019-2025, the limits in FourCastNet 3 (FCN3) range from 4 days to at least 14 days, with a median of 8 days:
 
 <img src="figures/fig2_heatwave_scores.png" width="700">
@@ -53,24 +59,41 @@ Event-wise predictability of the heatwaves in FCN3 (Figure 2 of the manuscript).
 Functions for computing the event-wise predictability score ($S_e$) and the predictability limit ($T_e^\ast$). They do not depend on the system.
 * [event_score.py](scripts/event_score.py)
 
-Statistics of the limits: ensemble size, Kaplan-Meier curves, log-rank test and rank correlations.
+Statistics of the limits: ensemble size, Kaplan-Meier curves, log-rank test, rank correlations, and comparison of the events with the lowest and highest limits.
 * [event_statistics.py](scripts/event_statistics.py)
 
-Regions, footprints and ensembles of the heatwaves.
+Events, ensembles and limits of each system. The file of the Kolmogorov flow also has the spectral filter and the refilling of the removed scales.
+* [fhn.py](scripts/fhn.py)
+* [kolmogorov.py](scripts/kolmogorov.py)
 * [heatwave.py](scripts/heatwave.py)
 
-Functions for postprocessing and visualization.
+Functions for postprocessing and visualization, for the heatwaves and for the two idealized systems.
 * [postprocessing.py](scripts/postprocessing.py)
+* [postprocessing_idealized.py](scripts/postprocessing_idealized.py)
 
 ### Example
 
-Install the requirements first: `pip install -r tests/requirements.txt`. The two driver files take about one minute on one CPU core. Results are saved in `data/datasets/results_heatwave`.
+Install the requirements first: `pip install -r tests/requirements.txt`. The two driver files take about two minutes on a CPU. Results are saved in `data/datasets/results_<system>`, and every system also has its own Python drivers, for example [driver_fhn.py](example/driver_fhn.py).
 
-Driver file for computing the scores, the limits and all heatwave numbers of the manuscript.
+Driver file for computing the scores, the limits and the statistics of all three systems.
 * [driver_sh.sh](example/driver_sh.sh)
 
-Driver file for reproducing Figure 2 and Figure 3 E and F in the main text of the manuscript, and Figures S1 and S4 in the SI Appendix.
+Driver file for reproducing Figures 1-4 in the main text of the manuscript and Figures S1-S6 in the SI Appendix.
 * [driver_sh_plotting.sh](example/driver_sh_plotting.sh)
+
+| Manuscript | Driver in `example` | Output in `data/datasets` |
+|---|---|---|
+| Fig. 1, Fig. 3 A-D, Fig. 4 | `driver_fhn_kolmogorov_plotting.py` | `results_fhn_kolmogorov/figures` |
+| Fig. 2, Fig. 3 E and F, Figs. S1 and S4 | `driver_heatwave_plotting.py` | `results_heatwave/figures` |
+| Fig. S2 | `driver_fhn_plotting.py` | `results_fhn/figures` |
+| Figs. S3, S5 and S6 | `driver_kolmogorov_plotting.py` | `results_kolmogorov/figures` |
+| FHN numbers, Tables S2 and S4 | `driver_fhn_statistics.py` | `results_fhn` |
+| Kolmogorov numbers, Table S5 | `driver_kolmogorov_statistics.py` | `results_kolmogorov` |
+| Heatwave numbers | `driver_heatwave_statistics.py`, `driver_heatwave_split_half.py` | `results_heatwave` |
+
+<img src="figures/fig3abcd_ensembles_models.png" width="500">
+
+Limits of the same events in three ensembles of the FHN network (A, B) and in three diffusion models of the Kolmogorov flow (C, D) (Figure 3 A-D of the manuscript).
 
 <img src="figures/fig3ef_heatwave_systems.png" width="500">
 
@@ -95,6 +118,14 @@ T, at_least = es.compute_limit(S)                            # limits; True wher
 
 ### Data
 
-All forecast values that enter the heatwave results are in folder [datasets/heatwave](data/datasets/heatwave): the members of the FCN3, IFS-ENS and GenCast ensembles at the grid points of each heatwave, and the ERA5 values, thresholds and reference scores. The Python scripts that produced them from public archives and models are in folder [heatwave_code](data/heatwave_code). See [DATA_README.md](data/DATA_README.md) for the content of the files and the sources.
+All data that enter the results are in folder [datasets](data/datasets), and the Python scripts that produced them are in folder [data](data). See [DATA_README.md](data/DATA_README.md) for the content of the files, the cost of the scripts and the sources.
 
-The MIT license covers the code. The data keep the terms of their sources. In particular, the IFS-ENS forecasts of 2019-2022 come from the TIGGE archive and are for research and education only.
+| System | Data | Scripts that produced them |
+|---|---|---|
+| FHN network | [datasets/fhn](data/datasets/fhn): record of the observable, events, scores of all ensembles, states before each event | [fhn_code](data/fhn_code): integration of the network, ensembles, Lyapunov time |
+| Kolmogorov flow | [datasets/kolmogorov](data/datasets/kolmogorov): record of the enstrophy, events, forecast members, initial states, weights of the three diffusion models | [kolmogorov_code](data/kolmogorov_code): direct numerical simulation, training and forecasts of the diffusion models |
+| European heatwaves | [datasets/heatwave](data/datasets/heatwave): FCN3, IFS-ENS and GenCast members at the grid points of each heatwave, ERA5 values, thresholds, reference scores | [heatwave_code](data/heatwave_code): download of the public archives, runs of the released models |
+
+The velocity fields of the full Kolmogorov simulation (49 GB) and of the training simulation are not included. The states needed to repeat the forecasts of the manuscript are.
+
+The MIT license covers the code and the data of the FHN network and the Kolmogorov flow, which were generated for the manuscript. The file [diffusion.py](data/kolmogorov_code/diffusion.py) is adapted from [autoreg-pde-diffusion](https://github.com/tum-pbs/autoreg-pde-diffusion) (MIT license, [LICENSE-ACDM](data/kolmogorov_code/LICENSE-ACDM)), and the simulations use [KolSol](https://github.com/MagriLab/KolSol). The heatwave data keep the terms of their sources. In particular, the IFS-ENS forecasts of 2019-2022 come from the TIGGE archive and are for research and education only.

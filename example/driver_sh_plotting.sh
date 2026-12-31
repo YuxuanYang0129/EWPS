@@ -2,7 +2,7 @@
 
 set -e
 cd "$(dirname "$0")"
-systems="heatwave"
+systems="fhn_kolmogorov fhn kolmogorov heatwave"
 
 for system in $systems; do
     echo " "

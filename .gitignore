@@ -209,8 +209,10 @@ marimo/_static/
 marimo/_lsp/
 __marimo__/
 
-# Results of the drivers and output of the scripts in data/heatwave_code
+# Results of the drivers and output of the scripts in data/*_code
 data/datasets/results_*/
 data/heatwave_code/era5/
 data/heatwave_code/raw/
 data/heatwave_code/rebuilt/
+data/fhn_code/rebuilt/
+data/kolmogorov_code/rebuilt/

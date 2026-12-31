@@ -140,3 +140,57 @@ def wilcoxon_p(d):
     """
     d = np.asarray(d, float)
     return stats.wilcoxon(d[d != 0]).pvalue
+
+
+## ------------------------
+## Groups of events with low and high limits
+## ------------------------
+
+def group_weights(limits, side, fraction=0.20):
+    """
+    Weights of the events in the group with the lowest (side='low') or highest (side='high') limits. The group
+    holds the given fraction of the events; events tied at its boundary share the remaining places equally.
+    """
+    values = np.asarray(limits, float) * (1 if side == 'low' else -1)
+    target, weights = fraction * len(values), np.zeros(len(values))
+    for v in np.unique(values):
+        rest = target - weights.sum()
+        if rest <= 1e-9:
+            break
+        tied = values == v
+        weights[tied] = min(tied.sum(), rest) / tied.sum()
+    return weights
+
+
+def group_difference(x, wa, wb):
+    """
+    Difference of the weighted means of x in two groups, a minus b.
+    """
+    return float((wa * x).sum() / wa.sum()) - float((wb * x).sum() / wb.sum())
+
+
+def group_permutation(x, wa, wb, two_sided, seed, n_perm=10_000):
+    """
+    Permutation test of the group difference: (difference, p, null distribution).
+    """
+    member = np.flatnonzero((wa > 0) | (wb > 0))
+    x, wa, wb = np.asarray(x, float)[member], wa[member], wb[member]
+    observed = group_difference(x, wa, wb)
+    rng = np.random.default_rng(seed)
+    null = np.array([group_difference(x[rng.permutation(len(x))], wa, wb) for _ in range(n_perm)])
+    hit = np.abs(null) >= abs(observed) - 1e-12 if two_sided else null >= observed - 1e-12
+    return observed, (hit.sum() + 1) / (n_perm + 1), null
+
+
+def group_difference_ci(x, wa, wb, seed, n_boot=10_000):
+    """
+    95% bootstrap interval of the group difference; the events of each group are resampled separately.
+    """
+    x = np.asarray(x, float)
+    rng = np.random.default_rng(seed)
+    ia, ib = np.flatnonzero(wa > 0), np.flatnonzero(wb > 0)
+    d = np.empty(n_boot)
+    for k in range(n_boot):
+        ra, rb = rng.choice(ia, len(ia)), rng.choice(ib, len(ib))
+        d[k] = (wa[ra] * x[ra]).sum() / wa[ra].sum() - (wb[rb] * x[rb]).sum() / wb[rb].sum()
+    return np.percentile(d, [2.5, 97.5])

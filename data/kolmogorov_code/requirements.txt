@@ -1,0 +1,4 @@
+# All scripts in this folder, in addition to tests/requirements.txt; versions used for the paper (Python 3.11)
+torch==2.8.0         # scripts 2 and 3 (one GPU)
+einops==0.8.1
+kolsol==1.0.1        # script 1
