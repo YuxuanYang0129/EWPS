@@ -1,0 +1,17 @@
+74 events, 200 partitions; median (2.5th-97.5th percentile) of Spearman rho over partitions
+GenCast half-limits not determined by the computed leads: 1.8% (excluded)
+
+uncorrected scores
+  FCN3, half A and half B: 0.92 (0.86-0.95)
+  IFS-ENS, half A and half B: 0.91 (0.86-0.96)
+  GenCast, half A and half B: 0.87 (0.79-0.92)
+  FCN3 half and IFS-ENS half: 0.51 (0.44-0.59); divided by the geometric mean of the within-system values: 0.56
+  FCN3 half and GenCast half: 0.65 (0.58-0.73); divided by the geometric mean of the within-system values: 0.73
+  IFS-ENS half and GenCast half: 0.51 (0.42-0.59); divided by the geometric mean of the within-system values: 0.57
+
+after the mean-error correction
+  FCN3, half A and half B: 0.90 (0.84-0.94)
+  IFS-ENS, half A and half B: 0.89 (0.82-0.94)
+  FCN3 half and IFS-ENS half: 0.69 (0.61-0.76); divided by the geometric mean of the within-system values: 0.77
+undetermined GenCast half-limits set to last computed lead: corrected values 0.73 (FCN3), 0.57 (IFS-ENS)
+undetermined GenCast half-limits set to 14 d: corrected values 0.72 (FCN3), 0.56 (IFS-ENS)
