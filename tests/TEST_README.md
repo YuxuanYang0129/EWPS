@@ -12,6 +12,8 @@ pip install -r tests/requirements.txt
 
 SciPy must be version 1.15 or later. Older versions compute the Wilcoxon test of tied values in another way, which changes some p-values of the paper in the second digit.
 
+Matplotlib must be older than version 3.11. On a Mac, version 3.11 cannot draw the text of the heatwave figures in Helvetica and stops with the error `FT_Load_Glyph`. The numbers of the paper do not depend on it.
+
 ## Running the Tests
 
 ### Option 1: All tests, from the EWPS root directory
