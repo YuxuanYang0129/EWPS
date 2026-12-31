@@ -7,8 +7,8 @@
 
 # EWPS: Event-Wise Predictability Score ($S_e$)
 ![Paper](https://img.shields.io/badge/paper-in%20preparation-blue)
-[![License: MIT](https://img.shields.io/badge/license-MIT-green)](https://github.com/YuxuanYang0129/ewps/blob/main/LICENSE)
-[![Tests](https://img.shields.io/github/actions/workflow/status/YuxuanYang0129/ewps/regression.yml?branch=main&label=tests)](https://github.com/YuxuanYang0129/ewps/actions/workflows/regression.yml)
+[![License: MIT](https://img.shields.io/badge/license-MIT-green)](https://github.com/YuxuanYang0129/EWPS/blob/main/LICENSE)
+[![Tests](https://img.shields.io/github/actions/workflow/status/YuxuanYang0129/EWPS/regression.yml?branch=main&label=tests)](https://github.com/YuxuanYang0129/EWPS/actions/workflows/regression.yml)
 
 *A Python library that estimates how far ahead each single extreme event can be predicted, from the error of ensemble forecasts that start earlier and earlier before it.*
 
