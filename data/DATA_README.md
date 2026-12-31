@@ -33,15 +33,16 @@ A network of 101 coupled FitzHugh-Nagumo units. The observed quantity q is the m
 
 ### Scripts that produced the files
 
-They need no packages beyond `tests/requirements.txt`.
+The first script needs SciPy 1.15 or 1.16 ([requirements.txt](fhn_code/requirements.txt)). The others need no packages beyond `tests/requirements.txt`.
 
 | Script in `fhn_code` | Purpose | Needs |
 |---|---|---|
-| `1_generate_record.py` | record, events and their roles | 1 minute |
+| `1_generate_record.py` | record, events and their roles | SciPy 1.15 or 1.16, 1 minute |
 | `2_run_ensembles.py` | ensembles `reference`, `gaussian`, `bred` and `imperfect_model` | 0.5-3 minutes per event on one core |
 | `3_growth_rates.py` | Lyapunov time and growth rates before events | seconds per event, about 10 minutes per Lyapunov run |
 
-The ensembles are reproduced up to rounding errors. At perturbation amplitudes of 1% or less some limits exceed 300 t.u., so these ensembles need longer windows before the events: `python 1_generate_record.py --window 1250`, then `python 2_run_ensembles.py --ensemble gaussian --delta 0.01 --record rebuilt`.
+- With SciPy 1.15 and 1.16, `1_generate_record.py` gives the stored record exactly (tested on Linux). SciPy 1.17 has another ODE solver. The network is chaotic, so the record then changes, and only the first 29 events are those of the paper. The script compares its record with the stored one and prints a warning if they differ. The results of the paper are computed from the stored files and do not depend on this.
+- The ensembles are reproduced up to rounding errors. At perturbation amplitudes of 1% or less some limits exceed 300 t.u., so these ensembles need longer windows before the events: `python 1_generate_record.py --window 1250`, then `python 2_run_ensembles.py --ensemble gaussian --delta 0.01 --record rebuilt`.
 
 ### Sources and terms of use
 

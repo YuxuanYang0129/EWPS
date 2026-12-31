@@ -48,7 +48,7 @@ The tests of the codes in `data/kolmogorov_code` need KolSol and PyTorch (`pip i
 
 `test_systems.py` checks that the three systems have the same interface (`scripts/event_data.py`), and the functions of their own: footprints and ensembles of the heatwaves, initial states and spectral filter of the Kolmogorov flow.
 
-`test_data_codes.py` runs short pieces of the codes in `data/fhn_code` and `data/kolmogorov_code`. They must detect the same events, repeat stored FHN forecasts and a growth rate, and lead the Kolmogorov simulation to the stored extreme event. One step of each diffusion model must stay close to the simulation. The codes in `data/heatwave_code` need large downloads and are not tested.
+`test_data_codes.py` runs short pieces of the codes in `data/fhn_code` and `data/kolmogorov_code`. They must detect the same events, repeat the start of the FHN record, stored FHN forecasts and a growth rate, recognize an FHN record that is not the one of the paper, and lead the Kolmogorov simulation to the stored extreme event. One step of each diffusion model must stay close to the simulation. The codes in `data/heatwave_code` need large downloads and are not tested.
 
 `test_postprocessing.py` checks the helper functions of the figures.
 

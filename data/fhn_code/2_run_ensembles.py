@@ -97,6 +97,11 @@ def run_event(event, record, reference, ensemble, delta, realization, shared_rng
     return rows
 
 
+def events_of_the_paper(catalog, stored):
+    """Events of a record that are in the stored catalog with the same number and time."""
+    return catalog.index[catalog.peak_index == stored.peak_index.reindex(catalog.index)]
+
+
 def main():
     p = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     p.add_argument('--ensemble', required=True,
@@ -109,8 +114,14 @@ def main():
     p.add_argument('--workers', type=int, default=1)
     args = p.parse_args()
     F = fhn.Events(DATASETS)
-    all_events = pd.read_csv(os.path.join(args.record, 'events.csv'), index_col='event').index.tolist()
+    catalog = pd.read_csv(os.path.join(args.record, 'events.csv'), index_col='event')
+    all_events = catalog.index.tolist()
     events = args.events or all_events
+    same = events_of_the_paper(catalog, F.catalog)
+    others = [e for e in events if e not in same]
+    if others:
+        print(f'WARNING: {len(others)} of the {len(events)} events are not the events of the paper with these numbers, '
+              'and are not compared with the stored scores. See 1_generate_record.py.', flush=True)
     if args.ensemble == 'reference':
         if events != all_events[:len(events)]:
             p.error('reference: events share one random stream, so --events must be the first events of the catalog')
@@ -129,7 +140,7 @@ def main():
 
     s = F.table
     stored = s[(s.ensemble == args.ensemble) & np.isclose(s.delta, args.delta) & (s.realization == args.realization)]
-    both = table.merge(stored, on=['event', 'lead'], suffixes=('', '_stored'))
+    both = table[table.event.isin(same)].merge(stored, on=['event', 'lead'], suffixes=('', '_stored'))
     if len(both):
         difference = (both.crps - both.crps_stored).abs().max()
         print(f'largest CRPS difference to the stored scores ({len(both)} leads): {difference:.1e}')

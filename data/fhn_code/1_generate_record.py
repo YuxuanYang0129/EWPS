@@ -6,18 +6,24 @@
 Writes observable.npy, events.csv and event_windows.npy (states during the `window` t.u. before each event) to rebuilt/,
 in the format of data/datasets/fhn. Takes about one minute. Ensembles with leads beyond 300 t.u. (delta <= 1%) need
 --window 1250; pass the folder rebuilt to 2_run_ensembles.py with --record.
+
+Needs SciPy 1.15 or 1.16 (requirements.txt): the network is chaotic, and the solver of later versions gives another
+record with other events. The script compares its record with the stored one and warns if they differ.
 """
 import argparse
 import os
 
 import numpy as np
 import pandas as pd
+import scipy
 from scipy.integrate import odeint
 from scipy.signal import find_peaks
 
 from fhn_model import A, B, C, K, N
 
-REBUILT = os.path.join(os.path.dirname(os.path.abspath(__file__)), 'rebuilt')
+HERE = os.path.dirname(os.path.abspath(__file__))
+STORED = os.path.join(HERE, '..', 'datasets', 'fhn')    # record of the paper
+REBUILT = os.path.join(HERE, 'rebuilt')
 
 TRANSIENT, CHUNK, SEED, THRESHOLD = 2_000, 10_000, 42, 0.6
 MIN_HISTORY = 300                               # events with less history are not evaluated
@@ -71,6 +77,13 @@ def classify(q, peaks):
     return role, interval
 
 
+def first_difference(q, stored, tolerance=1e-3):
+    """First time at which two records differ, or None if they agree over their common length."""
+    n = min(len(q), len(stored))
+    different = np.flatnonzero(np.abs(q[:n] - stored[:n]) > tolerance)
+    return int(different[0]) if len(different) else None
+
+
 def main():
     p = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     p.add_argument('--length', type=int, default=1_000_000)
@@ -88,6 +101,13 @@ def main():
     windows = np.stack([states[p - args.window:p + 1] for p in table.peak_index])
     np.save(os.path.join(REBUILT, 'event_windows.npy'), windows)
     print(f'{len(table)} events written to {REBUILT}')
+    t = first_difference(q, np.load(os.path.join(STORED, 'observable.npy')))
+    if t is None:
+        print('the record agrees with the record of the paper')
+    else:
+        print(f'WARNING: this is not the record of the paper. They differ from t = {t} t.u.; only the first '
+              f'{(table.peak_index < t).sum()} events are the same.\nSciPy 1.15 or 1.16 is needed (requirements.txt), '
+              f'this is SciPy {scipy.__version__}.')
 
 
 if __name__ == '__main__':

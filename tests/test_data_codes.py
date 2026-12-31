@@ -55,6 +55,25 @@ def test_fhn_event_detection(F):
     np.testing.assert_array_equal(interval[keep].astype(float), F.catalog.interval_from_first_peak)
 
 
+def test_fhn_record(F):
+    """The start of the record is reproduced (all of it only with SciPy < 1.17); another record is recognized."""
+    code = load("fhn_code", "1_generate_record.py")
+    q = code.simulate(1000)[:, 0].mean(1)
+    assert code.first_difference(q, F.q) is None
+    q[700:] += 0.01
+    assert code.first_difference(q, F.q) == 700
+
+
+def test_fhn_events_of_another_record(F):
+    """Only events with the number and time of the stored catalog may be compared with the stored scores."""
+    code = load("fhn_code", "2_run_ensembles.py")
+    assert code.events_of_the_paper(F.catalog, F.catalog).equals(F.catalog.index)
+    other = F.catalog.copy()
+    other.loc[29:, "peak_index"] -= 2105
+    other.loc[len(other)] = other.iloc[-1]                         # more events than in the paper
+    assert code.events_of_the_paper(other, F.catalog).tolist() == list(range(29))
+
+
 @pytest.fixture(scope="module")
 def windows():
     return np.load(os.path.join(DATASETS, "fhn", "event_windows.npy"), mmap_mode="r")

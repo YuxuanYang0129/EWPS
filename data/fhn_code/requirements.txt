@@ -1,0 +1,4 @@
+# Script 1, in addition to tests/requirements.txt; scripts 2 and 3 run with any later version.
+# SciPy 1.17 replaced the Fortran solver behind odeint. The network is chaotic, so later versions give another record,
+# with other events after t = 212,800 t.u.
+scipy>=1.15.0,<1.17
